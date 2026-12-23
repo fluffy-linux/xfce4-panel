@@ -51,7 +51,9 @@
 
 /* Use the posix directory for the names. If people want a time based on posix or
  * right time, they can prepend that manually in the entry */
+#ifndef ZONEINFO_DIR /* the build can give another */
 #define ZONEINFO_DIR "/usr/share/zoneinfo/"
+#endif
 
 
 
