@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/sw/bash/bin/sh
 #
 # Copyright (C) 2010 Nick Schermer <nick@xfce.org>
 #
