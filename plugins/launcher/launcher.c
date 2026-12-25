@@ -773,11 +773,13 @@ launcher_plugin_items_load (LauncherPlugin *plugin,
           items_modified = TRUE;
 
           /* load the pool with desktop items, for all the launchers that the
-           * panel loads now: at a user's first start each of them comes here */
+           * panel loads now: at a user's first start each of them comes here;
+           * freed before the panel hears of the next change, which may be
+           * about a desktop file that wasn't there yet */
           if (pool == NULL)
             {
               pool = launcher_plugin_garcon_menu_pool ();
-              g_idle_add (launcher_plugin_items_pool_free, &pool);
+              g_idle_add_full (G_PRIORITY_HIGH, launcher_plugin_items_pool_free, &pool, NULL);
             }
 
           /* lookup the item in the item pool */
