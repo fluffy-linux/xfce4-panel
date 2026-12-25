@@ -24,13 +24,13 @@ ATPOINTER="false"
 
 case "$1" in
   -h|--help)
-    echo "$(gettext "Usage:")"
-    echo "  $(basename $0) [$(gettext "OPTION")...]"
+    echo $"Usage:"
+    echo "  $(basename $0) ["$"OPTION""...]"
     echo
-    echo "$(gettext "Options:")"
-    echo "  -p, --pointer   $(gettext "Popup menu at current mouse position")"
-    echo "  -h, --help      $(gettext "Show help options")"
-    echo "  -V, --version   $(gettext "Print version information and exit")"
+    echo $"Options:"
+    echo "  -p, --pointer   "$"Popup menu at current mouse position"
+    echo "  -h, --help      "$"Show help options"
+    echo "  -V, --version   "$"Print version information and exit"
     exit 0
     ;;
   -V|--version)
