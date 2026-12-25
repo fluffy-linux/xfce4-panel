@@ -1735,8 +1735,9 @@ panel_window_size_allocate (GtkWidget *widget,
       else
         window->floating = TRUE;
 
-      /* make the panel invisible without animation */
-      if (window->floating || window->popdown_speed == 0)
+      /* make the panel invisible without animation, or keep it so: where it
+       * was moved to may be inside the screen once that has grown */
+      if (!autohide_running || window->floating || window->popdown_speed == 0)
         {
           /* cancel any pending animations */
           if (window->autohide_ease_out_id != 0)
@@ -2748,6 +2749,7 @@ panel_window_screen_layout_changed (XfwScreen *screen,
 {
   GdkRectangle a = { 0 };
   XfwMonitor *monitor = NULL;
+  gboolean area_changed;
 
   panel_return_if_fail (PANEL_IS_WINDOW (window));
   panel_return_if_fail (XFW_IS_SCREEN (screen));
@@ -2921,6 +2923,7 @@ panel_window_screen_layout_changed (XfwScreen *screen,
     }
 
   /* set the new working area of the panel */
+  area_changed = !gdk_rectangle_equal (&a, &window->area);
   window->area = a;
   panel_debug (PANEL_DEBUG_POSITIONING,
                "%p: working-area: screen=%p, x=%d, y=%d, w=%d, h=%d",
@@ -2972,6 +2975,10 @@ panel_window_screen_layout_changed (XfwScreen *screen,
      */
     if (!gtk_widget_get_visible (GTK_WIDGET (window)))
       gtk_widget_show (GTK_WIDGET (window));
+
+  /* the panel's place has changed: it may now overlap the active window, or no more */
+  if (area_changed)
+    panel_window_active_window_geometry_changed (window->xfw_active_window, window);
 }
 
 
