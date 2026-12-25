@@ -717,6 +717,16 @@ launcher_plugin_items_delete_configs (LauncherPlugin *plugin)
 
 
 
+static gboolean
+launcher_plugin_items_pool_free (gpointer data)
+{
+  g_clear_pointer ((GHashTable **) data, g_hash_table_destroy);
+
+  return G_SOURCE_REMOVE;
+}
+
+
+
 static void
 launcher_plugin_items_load (LauncherPlugin *plugin,
                             GPtrArray *array)
@@ -727,7 +737,7 @@ launcher_plugin_items_load (LauncherPlugin *plugin,
   GarconMenuItem *item;
   GarconMenuItem *pool_item;
   GSList *items = NULL;
-  GHashTable *pool = NULL;
+  static GHashTable *pool = NULL;
   gboolean desktop_id;
   gchar *uri;
   gboolean items_modified = FALSE;
@@ -762,9 +772,13 @@ launcher_plugin_items_load (LauncherPlugin *plugin,
            * try this again in the future */
           items_modified = TRUE;
 
-          /* load the pool with desktop items */
+          /* load the pool with desktop items, for all the launchers that the
+           * panel loads now: at a user's first start each of them comes here */
           if (pool == NULL)
-            pool = launcher_plugin_garcon_menu_pool ();
+            {
+              pool = launcher_plugin_garcon_menu_pool ();
+              g_idle_add (launcher_plugin_items_pool_free, &pool);
+            }
 
           /* lookup the item in the item pool */
           pool_item = g_hash_table_lookup (pool, str);
@@ -796,9 +810,6 @@ launcher_plugin_items_load (LauncherPlugin *plugin,
       g_signal_connect (G_OBJECT (item), "changed",
                         G_CALLBACK (launcher_plugin_item_changed), plugin);
     }
-
-  if (G_UNLIKELY (pool != NULL))
-    g_hash_table_destroy (pool);
 
   /* remove config files of items not in the new config */
   launcher_plugin_items_delete_configs (plugin);
