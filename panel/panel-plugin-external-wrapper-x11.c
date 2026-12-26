@@ -138,30 +138,23 @@ panel_plugin_external_wrapper_x11_get_argv (PanelPluginExternal *external,
 
 
 
-static void
-panel_plugin_external_wrapper_x11_spawn_child_setup (gpointer data)
-{
-  PanelPluginExternal *external = PANEL_PLUGIN_EXTERNAL (data);
-  GdkDisplay *display;
-  const gchar *name;
-
-  /* this is what gdk_spawn_on_screen does */
-  display = gtk_widget_get_display (GTK_WIDGET (external));
-  name = gdk_display_get_name (display);
-  g_setenv ("DISPLAY", name, TRUE);
-}
-
-
-
 static gboolean
 panel_plugin_external_wrapper_x11_spawn (PanelPluginExternal *external,
                                          gchar **argv,
                                          GPid *pid,
                                          GError **error)
 {
-  return g_spawn_async (NULL, argv, NULL, G_SPAWN_DO_NOT_REAP_CHILD,
-                        panel_plugin_external_wrapper_x11_spawn_child_setup,
-                        external, pid, error);
+  GdkDisplay *display = gtk_widget_get_display (GTK_WIDGET (external));
+  gchar **envp;
+  gboolean succeed;
+
+  /* this is what gdk_spawn_on_screen does; not in a child setup function,
+   * for which the panel would have to be copied (fork) */
+  envp = g_environ_setenv (g_get_environ (), "DISPLAY", gdk_display_get_name (display), TRUE);
+  succeed = g_spawn_async (NULL, argv, envp, G_SPAWN_DO_NOT_REAP_CHILD, NULL, NULL, pid, error);
+  g_strfreev (envp);
+
+  return succeed;
 }
 
 
